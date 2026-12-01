@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <!-- Document Title -->
+        <!-- <title>Brain in the Loop: Integrating EEG-Based Mental States for Emotion-Aware Real-Time Personalization</title> -->
+        <title>Emotionally-Calibrated Recommendations</title>
+        
+        <!-- Link to the main CSS file -->
+        <link rel="stylesheet" href="css/main.css">
+        
+        <!-- Preconnect to Google Fonts for performance optimization -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        
+        <!-- Importing Montserrat and Open Sans fonts from Google Fonts -->
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <header>
+            <!-- Main Heading -->
+            <!-- <h1>Brain in the Loop: Integrating EEG-Based Mental States for Emotion-Aware Real-Time Personalization</h1> -->
+            <!-- <h1>Brain in the Loop: Integrating Mental States<br />for Emotion-Aware Real-Time Personalization</h1> -->
+            <h1>Emotionally-Calibrated Recommendations</h1>
+            <!-- Subheading providing additional context -->
+            <!-- <h2>Connect the MUSE 2 to start the immersive experience</h2> -->
+            <h2>Preliminary Test</h2>
+            <button id="config-toggle-btn" class="config-toggle-btn">
+                ⚙️ Configuration
+            </button>
+        </header>
+        
+        
+        <!-- <div id="connection-page">
+            <img src="img/muse2.png" alt="MUSE 2">
+            <div>
+                <div class="spinner"></div>
+                <span id="muse-connection-status">Waiting for MUSE 2 to be connected...</span>
+            </div>
+        </div>
+
+        <div id="calibration-page" style="display:none;">
+            <div class="image">
+                <img src="img/muse2-calibration2.png" alt="MUSE 2 fitting" />
+            </div>
+            <div>
+                <h2>Fitting your headset correctly</h2>
+                <p><b>1.</b> Starting from the front, place the MUSE 2 on your forehead and adjust the headband until it fits snugly.</p>
+                <p><b>2.</b> The reference sensors sit just behind your ears. Make sure they are in contact with your skin.</p>
+                <button onclick="calibrate('eeg-quality')">Next</button>
+            </div>
+        </div>
+
+        <div id="eeg-quality-page" style="display:none;">
+            <div class="image">
+                <img src="img/muse2-calibration1.png" alt="MUSE 2 calibration" />
+            </div>
+            <div>
+                <h2>EEG Quality check</h2>
+                <p><b>1.</b> Make sure the headset is snug and the reference sensors are in contact with your skin.</p>
+                <p><b>2.</b> If the signal quality is poor, don't continuosly adjust the headset. Make your adjustments and then sit still for a few seconds.</p>
+                <div class="eeg-quality-status">EEG Quality: <b id="eeg-quality-status">-</b></div>
+                <div class="buttons">
+                    <button class="outline" onclick="startQualityCheck(this)">Start EEG quality check</button>
+                    <button id="go-to-app" onclick="calibrate('completed')" style="display: none;">Go to the App</button>
+                </div>
+            </div>
+        </div> -->
+
+        <!-- Song selection Page: Initially hidden; displayed after calibration -->
+        <div id="song-selection-page">
+            <div class="song-selection-container">
+                <h2>Select Your Favorite Songs</h2>
+                
+                <!-- Experiment Configuration Section -->
+                <div class="experiment-config-section" style="display: none;">
+                    <h3>Experiment Configuration</h3>
+                    <div class="config-input-container">
+                        <label for="model-select-config">Select Model:</label>
+                        <select id="model-select-config">
+                            <!-- Options populated dynamically via JavaScript -->
+                        </select>
+                        <button id="confirm-config-btn" class="config-action-btn">Confirm Configuration</button>
+                    </div>
+                    <div id="config-status" class="config-status" style="display: none;">
+                        <div class="config-status-info">
+                            <span id="config-status-text"></span>
+                        </div>
+                        <button id="change-config-btn" class="config-action-btn outline-btn">Change Configuration</button>
+                    </div>
+                </div>
+                
+                <!-- User Selection/Creation Section -->
+                <div class="user-selection-section">
+                    <h3>User Profile</h3>
+                    <div class="user-input-container">
+                        <input 
+                            type="text" 
+                            id="user-input" 
+                            placeholder="Enter your name or select an existing user..." 
+                            autocomplete="off"
+                            list="user-suggestions"
+                        >
+                        <datalist id="user-suggestions">
+                        </datalist>
+                        <button id="confirm-user-btn" class="user-action-btn">Confirm User</button>
+                    </div>
+                    <div id="user-status" class="user-status" style="display: none;">
+                        <div class="user-status-info">
+                            <span id="user-status-text"></span>
+                        </div>
+                        <div class="user-status-actions">
+                            <div class="user-action-row">
+                                <button id="import-btn" class="user-action-btn outline-btn">Import</button>
+                                <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                                <button id="export-btn" class="user-action-btn outline-btn">Export</button>
+                                <button id="rename-user-btn" class="user-action-btn outline-btn">Rename</button>
+                                <button id="change-user-btn" class="user-action-btn outline-btn">Change User</button>
+                                <button id="remove-user-btn" class="user-action-btn remove-btn">Remove User</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress Indicator -->
+                <div class="progress-indicator" style="display: none;">
+                    <div class="progress-header">
+                        <span><span id="selection-count">0 </span>/ 10 songs selected</span>
+                        <button id="clear-tracks-btn" class="clear-tracks-btn" style="display: none;">Clear All Tracks</button>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-bar-container" style="display: none;">
+                    <input 
+                        type="text" 
+                        id="song-search-input" 
+                        placeholder="Search for songs, artists, or albums..." 
+                        autocomplete="off"
+                        disabled
+                    >
+                    <button id="clear-search" style="display: none;">×</button>
+                </div>
+
+                <!-- Two Column Layout -->
+                <div class="selection-columns" style="display: none;">
+                    <!-- Left Column: Search Results -->
+                    <div class="search-results-column">
+                        <h3>Search Results</h3>
+                        <div id="search-results" class="track-list">
+                            <p class="empty-state">Start typing to search for songs...</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Selected Tracks -->
+                    <div class="selected-tracks-column">
+                        <h3>Your Selected Songs</h3>
+                        <div id="selected-tracks" class="track-list">
+                            <p class="empty-state">No songs selected yet. Search and add songs from the left.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue Button -->
+                <div class="navigation-buttons" style="display: none;">
+                    <button id="continue-to-recommendations" class="disabled-button" disabled>
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recommendation Page: Initially hidden; displayed after song selection -->
+        <div id="recommendation-page" style="display:none;">
+            <!-- Spotify Player Section -->
+            <div class="player">
+                <div id="embed-iframe"></div>
+            </div>
+            <div class="container">
+                <div class="form-container">
+                    <!-- Recommendation Form -->
+                    <form id="recommendation-form" action="" onsubmit="fetchRecommendationList(event)">
+                        <!-- User Info Display -->
+                        <div class="form-group user-info-display">
+                            <label>Current User:</label>
+                            <div id="current-user-display" class="user-display-box">
+                                <span id="display-user-name">-</span>
+                            </div>
+                            <button type="button" id="change-selection-btn" class="change-selection-btn">
+                                Change User / Selections
+                            </button>
+                        </div>
+
+                        <!-- Model Selection Dropdown - Hidden -->
+                        <div class="form-group" style="display:none;">
+                            <label for="modelSelect">Select Model:</label>
+                            <select id="modelSelect">
+                                <!-- Options populated dynamically via JavaScript -->
+                            </select>
+                        </div>
+
+                        <!-- Submit Button to Retrieve Recommendations -->
+                        <button type="submit" class="disabled-button" disabled>Get recommendations</button>
+
+                        <!-- Valence Slider - Hidden -->
+                        <div class="form-group" style="display:none;">
+                            <label for="valence">Valence:</label>
+                            <input type="range" id="valence" min="-1" max="1" step="0.01" value="0" required disabled style="width: 100%;">
+                        </div>
+                        <!-- Arousal Slider - Hidden -->
+                        <div class="form-group" style="display:none;">
+                            <label for="arousal">Arousal:</label>
+                            <input type="range" id="arousal" min="-1" max="1" step="0.01" value="0" required disabled style="width: 100%;">
+                        </div>
+                        <!-- Dominance Slider - Hidden -->
+                        <div class="form-group" style="display:none;">
+                            <label for="dominance">Dominance:</label>
+                            <input type="range" id="dominance" min="-1" max="1" step="0.01" value="0" required disabled style="width: 100%;">
+                        </div>
+                        <!-- Optional Sentiment Score Input (Initially Hidden) -->
+                        <div class="form-group" style="display:none;">
+                            <label for="sentimentCheckbox">
+                                <input type="checkbox" id="sentimentCheckbox" onclick="toggleField('sentiment')">
+                                Include Sentiment Score
+                            </label>
+                            <label for="sentiment" style="display:none;">Sentiment Score:</label>
+                            <input type="number" id="sentiment" min="-1" max="1" step="0.01" value="0" style="display:none;">
+                        </div>
+                    </form>
+                    
+                    <!-- Selected Tracks Display - Moved outside form -->
+                    <div class="selected-tracks-display-container">
+                        <div class="form-group selected-tracks-display">
+                            <label>Your Selected Tracks:</label>
+                            <div id="user-selected-tracks-list" class="user-tracks-box">
+                                <!-- Tracks will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recommendations Display Area -->
+                <div class="recommendations-container">
+                    <h2>Recommended Music</h2>
+                    <ul id="recommendations">
+                        <!-- Recommendations will be populated here dynamically -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Spotify IFrame API Script (Asynchronously Loaded) -->
+        <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+        
+        <!-- jQuery Library for DOM Manipulation -->
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+        
+        <!-- Custom JavaScript Files for BCI and Recommendations -->
+        <script src="js/muse.js"></script>
+        <script src="js/bci.js"></script>
+        <script src="js/song-selection.js"></script>
+        <script src="js/main.js"></script>
+    </body>
+</html>

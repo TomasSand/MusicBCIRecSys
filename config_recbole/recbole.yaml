@@ -1,0 +1,41 @@
+data_path: dataset/preprocessed
+
+# Dataset config
+load_col:
+  inter: [user_id, track_id, rating, timestamp, v, a, d, stsc]
+  # item: [track_id, v, a, d, stsc]
+  # item: [track_id, tags, artist_id, album_id]
+  item: [track_id]
+  user: [user_id]
+
+numerical_features: [v, a, d, stsc]
+
+USER_ID_FIELD: user_id
+ITEM_ID_FIELD: track_id
+normalize_all: True
+
+use_gpu: True
+gpu_id: 0
+
+# Training and evaluation config
+epochs: 300
+train_batch_size: 4096
+eval_batch_size: 4096
+stopping_step: 10
+
+train_neg_sample_args:
+  distribution: uniform
+  sample_num: 1
+
+eval_args:
+  split: {'RS': [0.8,0.1,0.1]}
+  order: TO
+  group_by: user
+  mode: 'uni100'
+
+metrics: [Recall, MRR, NDCG, MAP, Precision]
+topk: 20
+valid_metric: NDCG@20
+
+log_wandb: True
+wandb_project: MusicBCIRecSys

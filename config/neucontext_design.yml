@@ -1,0 +1,86 @@
+reader:
+  loading_strategy: dataset
+  data_type: transaction
+  reading_method: local
+  local_path: datasets/lastfm_umap24_filtered/lastfm_umap24_filtered.inter 
+  rating_type: explicit
+  sep: '\t'
+  side:
+    local_path: datasets/lastfm_umap24_filtered/lastfm_umap24_filtered.item
+    sep: '\t'
+  labels:
+    user_id_label: user_id:token
+    item_id_label: track_id:token
+    rating_label: rating:float
+    timestamp_label: timestamp:float
+  dtypes:
+    user_id_type: int64
+    item_id_type: int64
+    rating_type: float32
+    timestamp_type: float64
+writer:
+  dataset_name: LastFM
+  writing_method: local
+  local_experiment_path: experiment/test/lastfm
+  save_split: True
+  split:
+    labels:
+      user_id_label: user_id:token
+      item_id_label: track_id:token
+      rating_label: rating:float
+      timestamp_label: timestamp:float
+splitter:
+  test_splitting:
+    strategy: temporal_holdout
+    ratio: 0.1
+  # validation_splitting:
+  #   strategy: k_fold_cross_validation
+  #   folds: 2
+dashboard:
+  wandb:
+    enabled: True
+    project: warprec
+    group: sasrec-custom-experiments
+    upload_checkpoints: False
+    api_key: <YOUR_API_KEY>
+models:
+  # NeuContextVanilla:
+  #   # device: cuda
+  #   embedding_size: 72
+  #   rope_max_seq_len: 2048
+  #   rope_base: 10000
+  #   rope_interleaved: True
+  #   batch_size: 35720
+  #   weight_decay: 0
+  #   epochs: 1
+  #   learning_rate: 0.001
+  NeuContextLinear:
+    embedding_size: 72
+    rope_max_seq_len: 2048
+    rope_base: 10000
+    rope_interleaved: True
+    item_window_size: 10
+    # context_positional_encoding_size: 128
+    # context_step: 0.1
+    # decoder_multiple_of: 64
+    # decoder_dropout: 0.1
+    # decoder_num_heads: 8
+    batch_size: 35720
+    weight_decay: 0
+    epochs: 1
+    learning_rate: 0.001
+evaluation:
+  validation_metric: nDCG@20
+  top_k: [20]
+  metrics: [nDCG, Precision, Recall, HitRate]
+  strategy: sampled
+  # num_samples: 100
+  num_negatives: 100
+  batch_size: 409600
+general:
+  custom_models: custom_models
+  device: cuda
+  cuda_visible_devices: [0] # To be fixed
+  callback:
+    callback_path: callbacks/neu_context.py
+    callback_name: EnrichDatasetWithVAD

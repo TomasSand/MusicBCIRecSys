@@ -1,0 +1,182 @@
+reader:
+  loading_strategy: dataset
+  data_type: transaction
+  reading_method: local
+  local_path: datasets/lastfm_umap24_filtered/lastfm_umap24_filtered.inter 
+  rating_type: explicit
+  sep: '\t'
+  side:
+    local_path: datasets/lastfm_umap24_filtered/lastfm_umap24_filtered.item
+    sep: '\t'
+  labels:
+    user_id_label: user_id:token
+    item_id_label: track_id:token
+    rating_label: rating:float
+    timestamp_label: timestamp:float
+  dtypes:
+    user_id_type: int64
+    item_id_type: int64
+    rating_type: float32
+    timestamp_type: float64
+writer:
+  dataset_name: LastFM
+  writing_method: local
+  local_experiment_path: experiment/test/lastfm
+  save_split: True
+  split:
+    labels:
+      user_id_label: user_id:token
+      item_id_label: track_id:token
+      rating_label: rating:float
+      timestamp_label: timestamp:float
+splitter:
+  test_splitting:
+    strategy: temporal_holdout
+    ratio: 0.1
+  # validation_splitting:
+  #   strategy: k_fold_cross_validation
+  #   folds: 2
+dashboard:
+  wandb:
+    enabled: True
+    project: warprec
+    group: sasrec-custom-experiments
+    upload_checkpoints: False
+    api_key: <YOUR_API_KEY>
+models:
+  # NeuContextVanilla:
+  #   optimization:
+  #     # device: cuda
+  #     # parallel_trials: 2
+  #     strategy: grid
+  #     # strategy: hopt
+  #     # num_samples: 24
+  #   early_stopping:
+  #     monitor: score
+  #     patience: 10
+  #     grace_period: 0
+  #   # embedding_size: [24, 48, 72, 96, 120, 144, 168, 192, 216, 240]
+  #   embedding_size: 72
+  #   # embedding_size: 72
+  #   rope_max_seq_len: 2048
+  #   rope_base: 10000
+  #   rope_interleaved: True
+  #   batch_size: 35720
+  #   weight_decay: 0
+  #   epochs: 300
+  #   learning_rate: 0.001
+  # NeuContextVanillaNoRope:
+  #   optimization:
+  #     # device: cuda
+  #     # parallel_trials: 2
+  #     strategy: grid
+  #     # strategy: hopt
+  #     # num_samples: 24
+  #   early_stopping:
+  #     monitor: score
+  #     patience: 10
+  #     grace_period: 0
+  #   # embedding_size: [24, 48, 72, 96, 120, 144, 168, 192, 216, 240]
+  #   embedding_size: 72
+  #   # embedding_size: 72
+  #   rope_max_seq_len: 2048
+  #   rope_base: 10000
+  #   rope_interleaved: True
+  #   batch_size: 4096
+  #   weight_decay: 0
+  #   epochs: 300
+  #   learning_rate: 0.001
+  # NeuContextLinear:
+  #   optimization:
+  #     strategy: grid
+  #     # strategy: hopt
+  #     # num_samples: 24
+  #   early_stopping:
+  #     monitor: score
+  #     patience: 10
+  #     grace_period: 0
+  #   embedding_size: 72
+  #   rope_max_seq_len: 2048
+  #   rope_base: 10000
+  #   rope_interleaved: True
+  #   item_window_size: 50
+  #   # context_positional_encoding_size: 128
+  #   # context_step: 0.1
+  #   # decoder_multiple_of: 64
+  #   # decoder_dropout: 0.1
+  #   # decoder_num_heads: 8
+  #   batch_size: 4096
+  #   weight_decay: 0
+  #   epochs: 300
+  #   learning_rate: 0.00001
+  # NeuContextLinearNoRope:
+  #   optimization:
+  #     strategy: grid
+  #     # strategy: hopt
+  #     # num_samples: 24
+  #   early_stopping:
+  #     monitor: score
+  #     patience: 10
+  #     grace_period: 0
+  #   embedding_size: 72
+  #   rope_max_seq_len: 2048
+  #   rope_base: 10000
+  #   rope_interleaved: True
+  #   item_window_size: 50
+  #   # context_positional_encoding_size: 128
+  #   # context_step: 0.1
+  #   # decoder_multiple_of: 64
+  #   # decoder_dropout: 0.1
+  #   # decoder_num_heads: 8
+  #   batch_size: 4096
+  #   weight_decay: 0
+  #   epochs: 300
+  #   learning_rate: 0.001
+  NeuContextAttnNoRope:
+    optimization:
+      strategy: grid
+      # strategy: hopt
+      # num_samples: 24
+    early_stopping:
+      monitor: score
+      patience: 10
+      grace_period: 0
+    embedding_size: 32
+    rope_max_seq_len: 50
+    rope_base: 10000
+    rope_interleaved: True
+    item_window_size: 50
+    nhead: 16
+    dim_feedforward: 288
+    dropout: 0.1
+    # context_positional_encoding_size: 128
+    # context_step: 0.1
+    # decoder_multiple_of: 64
+    # decoder_dropout: 0.1
+    # decoder_num_heads: 8
+    batch_size: 4096
+    weight_decay: 0
+    epochs: 300
+    learning_rate: 0.0001
+  # BPR:
+  #   early_stopping:
+  #     patience: 10
+  #   embedding_size: 72
+  #   weight_decay: 0
+  #   batch_size: 4096
+  #   epochs: 300
+  #   learning_rate: 0.001
+evaluation:
+  validation_metric: nDCG@20
+  top_k: [20]
+  metrics: [nDCG, Precision, Recall, HitRate]
+  strategy: sampled
+  num_negatives: 100
+  batch_size: 4096
+general:
+  custom_models: custom_models
+  device: cuda
+  cuda_visible_devices: [0]
+  callback:
+    callback_path: callbacks/neu_context.py
+    callback_name: EnrichDatasetWithVAD

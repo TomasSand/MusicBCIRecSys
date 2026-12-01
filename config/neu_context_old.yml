@@ -1,0 +1,93 @@
+reader:
+  loading_strategy: dataset
+  data_type: transaction
+  reading_method: local
+  local_path: datasets/lastfm_umap24/lastfm_umap24.inter
+  rating_type: explicit
+  sep: '\t'
+  side:
+    local_path: datasets/lastfm_umap24/lastfm_umap24.item
+    sep: '\t'
+  labels:
+    user_id_label: user_id:token
+    item_id_label: track_id:token
+    rating_label: rating:float
+    timestamp_label: timestamp:float
+writer:
+  dataset_name: LastFM
+  writing_method: local
+  local_experiment_path: experiment/test/lastfm
+splitter:
+  strategy: temporal_holdout
+  test_ratio: 0.1
+  val_ratio: 0.1
+dashboard:
+  wandb:
+    enabled: True
+    project: warprec
+    group: sasrec-custom-experiments
+    upload_checkpoints: False
+    api_key: <YOUR_API_KEY>
+models:
+  # EASE:
+  #   optimization:
+  #     strategy: grid
+  #     scheduler: fifo
+  #     properties:
+  #       mode: max
+  #       seed: 42
+  #     device: cpu
+  #     validation_metric: nDCG@10
+  #     #num_samples: 5
+  #     cpu_per_trial: 12
+  #   l2: 10
+  NeuContextVanilla:
+    optimization:
+      strategy: grid
+      scheduler: fifo
+      properties:
+        mode: max
+        seed: 42
+      device: cpu
+      validation_metric: nDCG@20
+    embedding_size: 72
+    max_seq_len: 2048
+    base: 10000
+  # SASRecCustom:
+  #   optimization:
+  #     strategy: grid
+  #     scheduler: fifo
+  #     properties:
+  #       mode: max
+  #       seed: 42
+  #     device: cpu
+  #     validation_metric: nDCG@10
+  #   embedding_size: 16
+  #   n_layers: 1
+  #   n_heads: 2
+  #   inner_size: 256
+  #   dropout_prob: 0.1
+  #   attn_dropout_prob: 0.1
+  #   weight_decay: 0.0001
+  #   epochs: 20
+  #   learning_rate: 0.001
+  #   neg_samples: 1
+  #   max_seq_len: 50
+evaluation:
+  top_k: [10, 20, 50]
+  metrics: [nDCG, Precision, Recall, HitRate]
+general:
+  custom_models: custom_models
+  precision: float32
+  batch_size: 1024
+  verbose: 1
+  callback:
+    callback_path: callbacks/neu_context.py
+    callback_name: EnrichDatasetWithVAD
+    # kwargs:
+    #   save_path: plots/nDCG_over_iterations.png
+  #recommendation:
+  #  save_recs: True
+  #  sep: \t
+  #  ext: .tsv
+  #  k: 50

@@ -1,0 +1,191 @@
+import torch
+import torch.nn as nn
+
+from recbole.config import Config
+from recbole.data import Interaction
+from recbole.data.dataset import Dataset
+from recbole.utils import InputType
+from recbole.model.abstract_recommender import GeneralRecommender
+from recbole.model.loss import BPRLoss
+from recbole.model.init import xavier_normal_initialization
+
+from .modules.multi_directional_ropes import MultiDirectionalRoPE
+
+
+class NeuContextVanilla(GeneralRecommender):
+
+    input_type = InputType.PAIRWISE
+
+    def __init__(self, config: Config, dataset: Dataset) -> 'NeuContextVanilla':
+        """
+        Initialize the NeuContext model.
+
+        Args:
+            config (Config): Configuration for the model.
+            dataset (Dataset): Dataset containing user and item information.
+        
+        Returns:
+            NeuContext: An instance of the NeuContext model.
+        """
+        
+        # Call the superclass constructor
+        super(NeuContextVanilla, self).__init__(config, dataset)
+
+        # Get additional config
+        self.embedding_size = config['neu_context']['embedding_size']
+        self.rope_max_seq_len = config['neu_context']['rope']['max_seq_len']
+        self.rope_base = config['neu_context']['rope']['base']
+        
+        # Create the multi-directional RoPE layers
+        self.rope_multi_dim_3 = MultiDirectionalRoPE(
+            dim=self.embedding_size,
+            num_directions=3,
+            max_seq_len=self.rope_max_seq_len,
+            base=self.rope_base
+        )
+        self.rope_multi_dim_4 = MultiDirectionalRoPE(
+            dim=self.embedding_size,
+            num_directions=4,
+            max_seq_len=self.rope_max_seq_len,
+            base=self.rope_base
+        )
+        
+        # Build the model
+        self.build_model()
+        
+        # Define the loss function
+        #? Use BPR loss based on contrastive context
+        self.loss = BPRLoss()
+        
+        # Parameters initialization
+        self.apply(xavier_normal_initialization)
+    
+    
+    def build_model(self) -> None:
+        """
+        Build the NeuContext model.
+        """
+        
+        # Define the user and item embeddings layers
+        self.user_embedding = nn.Embedding(self.n_users, self.embedding_size)
+        self.item_embedding = nn.Embedding(self.n_items, self.embedding_size)
+    
+    
+    def forward_user(self, user: torch.Tensor, user_context: tuple[torch.Tensor, torch.Tensor, torch.Tensor]) -> torch.Tensor:
+        """
+        Compute the contextualized user embeddings.
+
+        Args:
+            user (torch.Tensor): The user IDs.
+            user_context (tuple[torch.Tensor, torch.Tensor, torch.Tensor]): The user context values (VAD).
+
+        Returns:
+            torch.Tensor: The contextualized user embeddings.
+        """
+        
+        # Get the user embeddings
+        e_u = self.user_embedding(user)
+        
+        # Merge the user context tensors into a single tensor.
+        user_context_vad = torch.cat(user_context, dim=1)
+        user_context_vad = user_context_vad[:, [0, 2, 4]]
+        
+        # Apply the multi-directional RoPE to the user embeddings
+        return self.rope_multi_dim_3(e_u, positions=user_context_vad)
+    
+    
+    def forward_item(self, item: torch.Tensor, item_context: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]) -> torch.Tensor:
+        """
+        Compute the contextualized item embeddings.
+
+        Args:
+            item (torch.Tensor): The item IDs.
+            item_context (tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]): The item context values (VADS).
+
+        Returns:
+            torch.Tensor: The contextualized item embeddings.
+        """
+
+        # Get the item embeddings
+        e_i = self.item_embedding(item)
+
+        # Merge the item context tensors into a single tensor.
+        item_context_vads = torch.cat(item_context, dim=1)
+        item_context_vads = item_context_vads[:, [0, 2, 4, 6]]
+        
+        return self.rope_multi_dim_4(e_i, positions=item_context_vads)
+    
+    
+    def predict(self, interaction: Interaction) -> torch.Tensor:
+        """
+        Predict the scores for the given interactions.
+
+        Args:
+            interaction (Interaction): The interaction data containing user and item information.
+
+        Returns:
+            torch.Tensor: The predicted scores for the interactions.
+        """
+        
+        # Get the user and item IDs from the interaction
+        user = interaction[self.USER_ID]
+        item = interaction[self.ITEM_ID]
+        
+        # Get the user and item contexts
+        user_context = interaction['user_v'], interaction['user_a'], interaction['user_d']
+        item_context = interaction['track_v'], interaction['track_a'], interaction['track_d'], interaction['track_stsc']
+        
+        # Get the contextualized user embeddings
+        e_cu = self.forward_user(user, user_context)
+        
+        # Get the contextualized item embeddings
+        e_ci = self.forward_item(item, item_context)
+        
+        # Get the final scores
+        scores = torch.mul(e_cu, e_ci).sum(dim=1)
+        
+        # Return the scores
+        return scores
+    
+    
+    def full_sort_predict(self, interaction):
+        raise NotImplementedError("The full_sort_predict method is not implemented yet.")
+    
+    
+    def calculate_loss(self, interaction: Interaction) -> torch.Tensor:
+        """
+        Calculate the loss for the given interactions.
+
+        Args:
+            interaction (Interaction): The interaction data containing user and item information.
+
+        Returns:
+            torch.Tensor: The calculated loss for the interactions.
+        """
+        
+        # Get the user and item IDs from the interaction
+        user = interaction[self.USER_ID]
+        pos_item = interaction[self.ITEM_ID]
+        neg_item = interaction[self.NEG_ITEM_ID]
+        
+        # Get positive and negative contexts
+        user_context = interaction['user_v'], interaction['user_a'], interaction['user_d']
+        pos_item_context = interaction['track_v'], interaction['track_a'], interaction['track_d'], interaction['track_stsc']
+        neg_item_context = interaction['neg_track_v'], interaction['neg_track_a'], interaction['neg_track_d'], interaction['neg_track_stsc']
+        
+        # Get the contextualized user embeddings
+        e_cu = self.forward_user(user, user_context)
+        
+        # Get the contextualized item embeddings
+        e_ci = self.forward_item(pos_item, pos_item_context)
+        e_cin = self.forward_item(neg_item, neg_item_context)
+        
+        # Compute the scores for the positive and negative items
+        pos_item_score = torch.mul(e_cu, e_ci).sum(dim=1)
+        neg_item_score = torch.mul(e_cu, e_cin).sum(dim=1)
+        
+        # Compute the BPR loss
+        loss = self.loss(pos_item_score, neg_item_score)
+        
+        # Return the loss
+        return loss
