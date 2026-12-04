@@ -60,11 +60,18 @@ The configuration for the RecBole framework is specified in the [config/recbole.
 
 If you use this project for your research, please cite our paper:
 
-```
-@inproceedings{,
-  title={},
-  author={},
-  booktitle={},
-  year={}
+Roccotelli, S., Aghilar, P., Anelli, V. W., Bellogín, A., Colafiglio, T., Trizio, M., Di Noia, T. **EE-Motion: An EEG-based Web Architecture for Live Affective Music Recommendation**. arXiv:2611.21032, 2026.
+
+https://arxiv.org/abs/2611.21032
+
+```bibtex
+@misc{roccotelli2026eemotion,
+  title={EE-Motion: An EEG-based Web Architecture for Live Affective Music Recommendation},
+  author={Sabino Roccotelli and Potito Aghilar and Vito Walter Anelli and Alejandro Bellogín and Tommaso Colafiglio and Michelantonio Trizio and Tommaso Di Noia},
+  year={2026},
+  eprint={2611.21032},
+  archivePrefix={arXiv},
+  primaryClass={cs.IR},
+  url={https://arxiv.org/abs/2611.21032}
 }
 ```
