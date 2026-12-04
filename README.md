@@ -52,6 +52,10 @@ python main.py --stage preprocess --stage train --model DeepFM
 
 The configuration for the RecBole framework is specified in the [config/recbole.yaml](config/recbole.yaml) file. You can modify this file to change the dataset path, training parameters, evaluation metrics, and other settings.
 
+## Contributors
+
+- Tommaso Colafiglio
+
 ## Citation
 
 If you use this project for your research, please cite our paper:
